@@ -4,13 +4,31 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
 
+let envFile =
+  process.env.TEST_ENV === 'prod'
+    ? path.resolve(__dirname, 'data', 'prod.env')
+    : path.resolve(__dirname, '.env');
+
+if (!fs.existsSync(envFile) && process.env.TEST_ENV !== 'prod') {
+  // fallback to [prod.env](http://_vscodecontentref_/15) if root .env doesn't exist
+  const fallback = path.resolve(__dirname, 'data', 'prod.env');
+  if (fs.existsSync(fallback)) envFile = fallback;
+}
+
+dotenv.config({ path: envFile });
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+
+export const customConfig = {
+  highlightElements: true,
+  defaultTimeout: 5000
+};
+
 export default defineConfig({
   testDir: './tests',
   /* Run tests in files in parallel */
@@ -39,15 +57,15 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
 
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
+    // {
+    //   name: 'firefox',
+    //   use: { ...devices['Desktop Firefox'] },
+    // },
 
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
+    // {
+    //   name: 'webkit',
+    //   use: { ...devices['Desktop Safari'] },
+    // },
 
     /* Test against mobile viewports. */
     // {

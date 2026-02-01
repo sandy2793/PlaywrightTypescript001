@@ -1,9 +1,9 @@
 import { Locator, Page } from "@playwright/test";
-import { clear } from "node:console";
+import { customConfig } from "../playwright.config.js";
 
 export class PageUtils {
 
-    static defaultValue = { timeout: 5000 };
+    static defaultValue = { timeout: customConfig.defaultTimeout };
 
     static async waitForTimeout(timeout: number) {
         return new Promise((resolve) => setTimeout(resolve, timeout));
@@ -69,6 +69,7 @@ export class PageUtils {
     }
 
     private static async highlightElement(locator: Locator) {
+        if (!customConfig.highlightElements) return;
         try {
             await locator.evaluate((element) => {
                 const originalStyle = element.style.boxShadow;
